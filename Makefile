@@ -101,6 +101,7 @@ status:
 # Install the daily ping of BOOK_SEARCH_URL on $(SSH_HOST): copies the script
 # next to the server's .env (which it reads the URL from) and writes a cron.d
 # entry that runs it once a day. Safe to re-run; it overwrites both files.
+# Installs cron (cronie, via dnf) first when the server does not have it.
 #   log on the server: $(PING_LOG)
 PING_SCRIPT := ping-book-search.sh
 PING_CRON   := /etc/cron.d/tb-book-search-ping
@@ -110,6 +111,7 @@ PING_TIME   ?= 17 6
 
 install-ping:
 	@test -n "$(SSH_HOST)" || { echo "Set SSH_HOST, e.g. make install-ping SSH_HOST=user@server"; exit 1; }
+	ssh $(SSH_HOST) 'command -v crond >/dev/null 2>&1 || { echo "cron not found: installing cronie"; command -v dnf >/dev/null 2>&1 || { echo "No dnf on this server: install cron by hand, then re-run"; exit 1; }; dnf install -y cronie; }; systemctl enable --now crond && echo "crond: $$(systemctl is-active crond)"'
 	scp deploy/cron/$(PING_SCRIPT) $(SSH_HOST):$(REMOTE_DIR)/$(PING_SCRIPT)
 	ssh $(SSH_HOST) 'chmod 755 $(REMOTE_DIR)/$(PING_SCRIPT) && printf "%s\n" "# Daily ping of the book search service. Installed by make install-ping." "$(PING_TIME) * * * root $(REMOTE_DIR)/$(PING_SCRIPT) >> $(PING_LOG) 2>&1" > $(PING_CRON) && chmod 644 $(PING_CRON) && cat $(PING_CRON)'
 	@echo "Installed $(PING_CRON) on $(SSH_HOST); first run now:"
