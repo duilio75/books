@@ -1,3 +1,14 @@
+// How many topic chips a result card shows before collapsing into "+N".
+const MAX_SUBJECTS_SHOWN = 3;
+
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 // Searches the books API and renders the result cards. Reviewing is handled by
 // ReviewDialog, which picks up the [data-book] buttons rendered here.
 class BookSearch {
@@ -69,6 +80,19 @@ class BookSearch {
       + "</span>";
   }
 
+  // The book's topics as chips: the first few, then "+N" for the rest (the
+  // full list is in the tooltip).
+  renderSubjects(subjects) {
+    if (!subjects.length) return "";
+    const chips = subjects.slice(0, MAX_SUBJECTS_SHOWN).map((subject) =>
+      '<span class="max-w-full truncate rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700">' + escapeHtml(subject) + "</span>");
+    const more = subjects.length - MAX_SUBJECTS_SHOWN;
+    if (more > 0) {
+      chips.push('<span class="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-500">+' + more + "</span>");
+    }
+    return '<span data-subjects title="' + escapeHtml(subjects.join(", ")) + '" class="mt-2 flex flex-wrap gap-1">' + chips.join("") + "</span>";
+  }
+
   renderResult(item) {
     const info = item.volumeInfo;
     const thumb = info.imageLinks && info.imageLinks.thumbnail ? info.imageLinks.thumbnail : "";
@@ -80,9 +104,10 @@ class BookSearch {
     const isbn = (info.industryIdentifiers || []).map((x) => x.identifier).join(",");
     const coverUrl = thumb;
     const publishedDate = info.publishedDate || "";
+    const subjects = Array.isArray(info.categories) ? info.categories : [];
     // data-book is ReviewDialog's trigger: the payload it carries is what
     // ReviewDialog.open() expects.
-    const bookAttr = JSON.stringify({ volumeId, isbn, title, authors, coverUrl, description, publishedDate }).replace(/"/g, "&quot;");
+    const bookAttr = escapeHtml(JSON.stringify({ volumeId, isbn, title, authors, coverUrl, description, publishedDate, subjects }));
     const reviewBtn = '<button type="button" data-book="' + bookAttr + '" class="flex-1 bg-blue-100 py-2 text-center text-xs font-semibold text-gray-600 cursor-pointer hover:bg-blue-200">Leave a Review</button>';
     const btn = this.renderActions(reviewBtn, inDb ? item._url_alias : "");
     return '<span data-volume-id="' + volumeId.replace(/"/g, "&quot;") + '" class="flex flex-col overflow-hidden rounded-lg border ' + (inDb ? "border-green-400 ring-2 ring-green-300" : "border-gray-200") + ' bg-white shadow-sm">'
@@ -95,6 +120,7 @@ class BookSearch {
       + '<span class="flex flex-col flex-1 p-3">'
       + '<p class="text-xs font-semibold text-gray-800 line-clamp-2">' + title + "</p>"
       + (authors ? '<p class="mt-1 text-xs text-gray-500 line-clamp-1">' + authors + "</p>" : "")
+      + this.renderSubjects(subjects)
       + "</span>"
       + btn
       + "</span>";

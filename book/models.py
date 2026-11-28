@@ -2,6 +2,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils.text import slugify
 from tinymce.models import HTMLField
 
@@ -45,16 +46,35 @@ class BookLabel(models.Model):
         return self.label
 
 
+class Topic(models.Model):
+    """A topic string, stored once and shared by every book that has it."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    topic = models.CharField(max_length=255, unique=True)
+
+    class Meta:
+        ordering = ["topic"]
+        constraints = [
+            # unique=True alone would still let "Deserts" and "deserts" coexist.
+            models.UniqueConstraint(Lower("topic"), name="book_topic_topic_ci_unique"),
+        ]
+
+    def __str__(self):
+        return self.topic
+
+
 class BookTopic(models.Model):
+    """Links a Book to one of its Topics (column: topic_id)."""
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name="topics")
-    topic = models.CharField(max_length=255)
+    topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="book_topics")
 
     class Meta:
         unique_together = ("book", "topic")
 
     def __str__(self):
-        return self.topic
+        return self.topic.topic
 
 
 class BookReview(models.Model):
