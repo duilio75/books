@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Book, BookLabel, BookReview, BookTopic, Source, Edition
+from .models import Book, BookLabel, BookReview, BookTopic, Source, Edition, Topic
 
 
 class BookLabelInline(admin.TabularInline):
@@ -10,6 +10,7 @@ class BookLabelInline(admin.TabularInline):
 class BookTopicInline(admin.TabularInline):
     model = BookTopic
     extra = 1
+    autocomplete_fields = ("topic",)
 
 
 class SourceInline(admin.TabularInline):
@@ -35,10 +36,19 @@ class BookLabelAdmin(admin.ModelAdmin):
     search_fields = ("label",)
 
 
+@admin.register(Topic)
+class TopicAdmin(admin.ModelAdmin):
+    list_display = ("topic",)
+    search_fields = ("topic",)
+
+
 @admin.register(BookTopic)
 class BookTopicAdmin(admin.ModelAdmin):
     list_display = ("topic", "book")
-    search_fields = ("topic",)
+    search_fields = ("topic__topic", "book__title")
+    autocomplete_fields = ("topic",)
+    raw_id_fields = ("book",)
+    list_select_related = ("topic", "book")
 
 
 @admin.register(Source)

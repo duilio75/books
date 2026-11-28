@@ -18,7 +18,7 @@ MEDIA_VOLUME := tb-media
 BACKUP_DIR  := backup
 BACKUP_FILE := media.tgz
 
-.PHONY: build run serve up sh logs backup-media backup-media-dated restore-media save ship load
+.PHONY: build run serve up sh logs backup-media backup-media-dated restore-media save ship load status install-ping
 
 build:
 	docker build -t $(IMAGE) .
@@ -45,10 +45,11 @@ sh:
 # ---- Ship the image to the server (no registry needed) ---------------------
 # The image is saved to a gzipped tarball, copied over SSH and loaded there:
 #   make save                          -> $(DIST_DIR)/$(IMAGE_FILE)
-#   make ship SSH_HOST=user@server     -> save + scp + docker load + make serve on the server
+#   make ship                          -> save + scp + docker load + make serve on the server
 #   make load                          -> load a tarball on THIS machine
+#   make status                        -> is the server running the image built here?
 # .env is deliberately not in the image: copy the server's own .env separately.
-SSH_HOST   ?= 
+SSH_HOST   ?= root@46.224.39.153
 REMOTE_DIR ?= /home/manager/book
 DIST_DIR   := dist
 IMAGE_FILE := tb-backend.tgz
@@ -79,6 +80,42 @@ serve:
 		-v $(MEDIA_VOLUME):/app/media \
 		$(IMAGE) \
 		gunicorn backend.wsgi:application --bind 0.0.0.0:$(PORT) --workers 3
+
+# Check the container on $(SSH_HOST): running state, whether its image matches
+# the local build, the HTTP status on $(PORT) and the last log lines.
+status:
+	@test -n "$(SSH_HOST)" || { echo "Set SSH_HOST, e.g. make status SSH_HOST=user@server"; exit 1; }
+	@echo "== Container on $(SSH_HOST)"
+	@ssh $(SSH_HOST) 'docker ps -a --filter name=^/$(IMAGE)$$ --format "{{.Status}}  (created {{.CreatedAt}})"' | grep . || echo "No $(IMAGE) container found"
+	@echo "== Image"
+	@remote=$$(ssh $(SSH_HOST) 'docker inspect -f "{{.Image}}" $(IMAGE) 2>/dev/null'); \
+	 local=$$(docker inspect -f "{{.Id}}" $(IMAGE):latest 2>/dev/null); \
+	 echo "server: $${remote:-none}"; echo "local:  $${local:-none}"; \
+	 if [ -n "$$remote" ] && [ "$$remote" = "$$local" ]; then echo "OK: server runs the local build"; \
+	 else echo "MISMATCH: server is not running the local build"; fi
+	@echo "== HTTP on port $(PORT)"
+	@ssh $(SSH_HOST) 'curl -s -o /dev/null -w "%{http_code}\n" --max-time 5 http://localhost:$(PORT)/ || echo "no response"'
+	@echo "== Last log lines"
+	@ssh $(SSH_HOST) 'docker logs --tail 10 $(IMAGE) 2>&1' || true
+
+# Install the daily ping of BOOK_SEARCH_URL on $(SSH_HOST): copies the script
+# next to the server's .env (which it reads the URL from) and writes a cron.d
+# entry that runs it once a day. Safe to re-run; it overwrites both files.
+# Installs cron (cronie, via dnf) first when the server does not have it.
+#   log on the server: $(PING_LOG)
+PING_SCRIPT := ping-book-search.sh
+PING_CRON   := /etc/cron.d/tb-book-search-ping
+PING_LOG    := /var/log/tb-book-search-ping.log
+# minute hour (server time)
+PING_TIME   ?= 17 6
+
+install-ping:
+	@test -n "$(SSH_HOST)" || { echo "Set SSH_HOST, e.g. make install-ping SSH_HOST=user@server"; exit 1; }
+	ssh $(SSH_HOST) 'command -v crond >/dev/null 2>&1 || { echo "cron not found: installing cronie"; command -v dnf >/dev/null 2>&1 || { echo "No dnf on this server: install cron by hand, then re-run"; exit 1; }; dnf install -y cronie; }; systemctl enable --now crond && echo "crond: $$(systemctl is-active crond)"'
+	scp deploy/cron/$(PING_SCRIPT) $(SSH_HOST):$(REMOTE_DIR)/$(PING_SCRIPT)
+	ssh $(SSH_HOST) 'chmod 755 $(REMOTE_DIR)/$(PING_SCRIPT) && printf "%s\n" "# Daily ping of the book search service. Installed by make install-ping." "$(PING_TIME) * * * root $(REMOTE_DIR)/$(PING_SCRIPT) >> $(PING_LOG) 2>&1" > $(PING_CRON) && chmod 644 $(PING_CRON) && cat $(PING_CRON)'
+	@echo "Installed $(PING_CRON) on $(SSH_HOST); first run now:"
+	ssh $(SSH_HOST) '$(REMOTE_DIR)/$(PING_SCRIPT) | tee -a $(PING_LOG)'
 
 load:
 	@test -f $(DIST_DIR)/$(IMAGE_FILE) || { echo "No image at $(DIST_DIR)/$(IMAGE_FILE)"; exit 1; }

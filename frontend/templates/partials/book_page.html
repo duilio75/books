@@ -23,10 +23,18 @@
           <div>
             <h1 class="text-4xl font-bold text-gray-900 md:text-5xl">{{ book.title }}</h1>
             <p class="mt-4 text-lg text-gray-600">{{ book.author }}</p>
-            {# data-book is ReviewDialog's trigger; description stays empty, the book already exists. #}
+            {% if book.published_year %}<p class="mt-1 text-sm text-gray-500">First published {{ book.published_year }}</p>{% endif %}
+            {% if topics %}
+            <ul class="mt-4 flex flex-wrap gap-2" aria-label="Topics">
+              {% for topic in topics %}
+              <li class="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">{{ topic.topic }}</li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+            {# data-book is ReviewDialog's trigger; description stays empty, the book already exists; subjects are only there to be shown in the dialog. #}
             <button
               type="button"
-              data-book='{"volumeId":"{{ book.volume|escapejs }}","isbn":"","title":"{{ book.title|escapejs }}","authors":"{{ book.author|escapejs }}","coverUrl":"{{ book.cover_url|escapejs }}","description":""}'
+              data-book='{"volumeId":"{{ book.volume|escapejs }}","isbn":"","title":"{{ book.title|escapejs }}","authors":"{{ book.author|escapejs }}","coverUrl":"{{ book.cover_url|escapejs }}","description":"","subjects":[{% for topic in topics %}"{{ topic.topic|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]}'
               class="btn mt-6 bg-linear-to-t from-blue-600 to-blue-500 bg-[length:100%_100%] bg-[bottom] text-white shadow-sm hover:bg-[length:100%_150%]"
             >
               Leave a Review

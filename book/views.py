@@ -1,7 +1,10 @@
+import re
+
 import requests
 from django.conf import settings
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count
+from django.db.models.functions import Lower
 from django.shortcuts import render, get_object_or_404
 from django.http import JsonResponse
 from rest_framework import generics
@@ -9,8 +12,56 @@ from rest_framework.authentication import SessionAuthentication
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from api.models import ContentBlock
 from common.http import session_with_retries
-from .models import Book
+from .models import Book, BookTopic, Topic
 from .serializers import BookSerializer, BookReviewSerializer
+
+
+def _clean_subjects(subjects):
+    """Normalise the search service's "subjects" into a list of topic strings.
+
+    Drops blanks and non-strings and removes duplicates (case-insensitively),
+    keeping the original order. Anything that is not a list becomes [].
+    """
+    if not isinstance(subjects, list):
+        return []
+    seen = set()
+    cleaned = []
+    for subject in subjects:
+        if not isinstance(subject, str):
+            continue
+        # Topic.topic holds 255 characters.
+        subject = subject.strip()[:255].strip()
+        if not subject or subject.lower() in seen:
+            continue
+        seen.add(subject.lower())
+        cleaned.append(subject)
+    return cleaned
+
+
+def _add_topics(book, subjects):
+    """Link `book` to each subject, one BookTopic row per subject.
+
+    Each subject string is stored once in Topic (matched case-insensitively)
+    and shared between books. Links the book already has are left alone.
+    """
+    if not subjects:
+        return
+
+    def matching_topics():
+        return Topic.objects.annotate(topic_lower=Lower("topic")).filter(
+            topic_lower__in=[subject.lower() for subject in subjects]
+        )
+
+    known = {topic.topic.lower() for topic in matching_topics()}
+    # ignore_conflicts: another request may create the same topic meanwhile.
+    Topic.objects.bulk_create(
+        [Topic(topic=subject) for subject in subjects if subject.lower() not in known],
+        ignore_conflicts=True,
+    )
+    BookTopic.objects.bulk_create(
+        [BookTopic(book=book, topic=topic) for topic in matching_topics()],
+        ignore_conflicts=True,
+    )
 
 
 def google_books_search(request):
@@ -45,7 +96,9 @@ def google_books_search(request):
 
     # The search service returns:
     # {"results": [{"id", "title", "subtitle", "authors", "cover", "description",
-    #               "first_publish_date", "distance"}, ...],
+    #               "first_publish_date", "subjects", "distance"}, ...],
+    # first_publish_date is passed on as volumeInfo.publishedDate and subjects
+    # (a list of topic strings) as volumeInfo.categories.
     #  "count", "query", "mode", "k", "took_ms"}
     try:
         data = resp.json()
@@ -78,6 +131,9 @@ def google_books_search(request):
                 "title": doc.get("title") or "",
                 "authors": authors,
                 "description": doc.get("description") or "",
+                # Year only (e.g. "1991") and often null; "" when missing.
+                "publishedDate": doc.get("first_publish_date") or "",
+                "categories": _clean_subjects(doc.get("subjects")),
                 # the search service does not return ISBNs
                 "industryIdentifiers": [],
                 "imageLinks": (
@@ -102,6 +158,10 @@ class BookReviewCreate(generics.CreateAPIView):
     def perform_create(self, serializer):
         data = serializer.validated_data
         description = data.pop("description", "")
+        # "1991" or "Mar 3, 1991" -> 1991; None if there is no 4-digit year.
+        year = re.search(r"\b(\d{4})\b", data.pop("published_date", ""))
+        published_year = int(year.group(1)) if year else None
+        subjects = _clean_subjects(data.pop("subjects", []))
         book, _ = Book.objects.get_or_create(
             volume=data.get("volume_id", ""),
             defaults={
@@ -109,8 +169,14 @@ class BookReviewCreate(generics.CreateAPIView):
                 "author": data.get("author", ""),
                 "cover_url": data.get("cover_url", ""),
                 "description": description,
+                "published_year": published_year,
             },
         )
+        # A book created before years were recorded gets one from a later review.
+        if book.published_year is None and published_year:
+            book.published_year = published_year
+            book.save(update_fields=["published_year"])
+        _add_topics(book, subjects)
         user = self.request.user
         serializer.save(book=book, owner=user if user.is_authenticated else None)
 
@@ -123,7 +189,12 @@ def book_page_detail(request, url_alias):
     return render(
         request,
         "partials/book_page.html",
-        {"book": book, "reviews": book.reviews.all()},
+        {
+            "book": book,
+            "reviews": book.reviews.all(),
+            # Topic rows (not the BookTopic links), ordered by name.
+            "topics": Topic.objects.filter(book_topics__book=book),
+        },
     )
 
 

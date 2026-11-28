@@ -9,6 +9,8 @@ ReviewDialog component wires itself up to #review-dialog automatically.
       <div>
         <p id="rdlg-title" class="font-semibold text-gray-900 leading-tight"></p>
         <p id="rdlg-author" class="mt-0.5 text-sm text-gray-500"></p>
+        {# Topic chips, filled in by ReviewDialog.renderSubjects(). #}
+        <ul id="rdlg-subjects" class="mt-2 hidden flex-wrap gap-1" aria-label="Topics"></ul>
       </div>
     </div>
     <button data-dialog-close class="ml-4 shrink-0 text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
@@ -22,6 +24,7 @@ ReviewDialog component wires itself up to #review-dialog automatically.
     <input type="hidden" id="rdlg-book-cover" />
     <input type="hidden" id="rdlg-rating" />
     <input type="hidden" id="rdlg-book-description" />
+    <input type="hidden" id="rdlg-book-published" />
 
     <div>
       <label class="block text-sm font-medium text-gray-700 mb-1">Your rating</label>

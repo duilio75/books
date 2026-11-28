@@ -9,6 +9,9 @@ class BookLabelSerializer(serializers.ModelSerializer):
 
 
 class BookTopicSerializer(serializers.ModelSerializer):
+    # The topic's text, not the Topic row's id.
+    topic = serializers.CharField(source="topic.topic", read_only=True)
+
     class Meta:
         model = BookTopic
         fields = ["id", "topic"]
@@ -22,16 +25,28 @@ class SourceSerializer(serializers.ModelSerializer):
 
 class BookReviewSerializer(serializers.ModelSerializer):
     description = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    # Year from the search results (e.g. "1991"), used to fill Book.published_year.
+    published_date = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    # Topics from the search results; each one is saved as a BookTopic row.
+    subjects = serializers.ListField(
+        child=serializers.CharField(allow_blank=True),
+        write_only=True,
+        required=False,
+        max_length=200,
+    )
     # Always the user's id, or 0 when the review was left anonymously. Set from
     # request.user in the view, never from the payload.
     owner = serializers.IntegerField(source="owner_ref", read_only=True)
+    # The reviewed book's page slug (/book/<alias>/), named like the search
+    # results' _url_alias. The book may have just been created by this review.
+    _url_alias = serializers.CharField(source="book.url_alias", read_only=True)
 
     class Meta:
         model = BookReview
         fields = [
             "id", "book", "owner", "volume_id", "title", "author",
             "cover_url", "rating", "review_text", "created_at",
-            "description",
+            "description", "published_date", "subjects", "_url_alias",
         ]
         read_only_fields = ["id", "book", "owner", "created_at"]
 
