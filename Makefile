@@ -18,7 +18,7 @@ MEDIA_VOLUME := tb-media
 BACKUP_DIR  := backup
 BACKUP_FILE := media.tgz
 
-.PHONY: build run serve up sh logs backup-media backup-media-dated restore-media save ship load status
+.PHONY: build run serve up sh logs backup-media backup-media-dated restore-media save ship load status install-ping
 
 build:
 	docker build -t $(IMAGE) .
@@ -97,6 +97,23 @@ status:
 	@ssh $(SSH_HOST) 'curl -s -o /dev/null -w "%{http_code}\n" --max-time 5 http://localhost:$(PORT)/ || echo "no response"'
 	@echo "== Last log lines"
 	@ssh $(SSH_HOST) 'docker logs --tail 10 $(IMAGE) 2>&1' || true
+
+# Install the daily ping of BOOK_SEARCH_URL on $(SSH_HOST): copies the script
+# next to the server's .env (which it reads the URL from) and writes a cron.d
+# entry that runs it once a day. Safe to re-run; it overwrites both files.
+#   log on the server: $(PING_LOG)
+PING_SCRIPT := ping-book-search.sh
+PING_CRON   := /etc/cron.d/tb-book-search-ping
+PING_LOG    := /var/log/tb-book-search-ping.log
+# minute hour (server time)
+PING_TIME   ?= 17 6
+
+install-ping:
+	@test -n "$(SSH_HOST)" || { echo "Set SSH_HOST, e.g. make install-ping SSH_HOST=user@server"; exit 1; }
+	scp deploy/cron/$(PING_SCRIPT) $(SSH_HOST):$(REMOTE_DIR)/$(PING_SCRIPT)
+	ssh $(SSH_HOST) 'chmod 755 $(REMOTE_DIR)/$(PING_SCRIPT) && printf "%s\n" "# Daily ping of the book search service. Installed by make install-ping." "$(PING_TIME) * * * root $(REMOTE_DIR)/$(PING_SCRIPT) >> $(PING_LOG) 2>&1" > $(PING_CRON) && chmod 644 $(PING_CRON) && cat $(PING_CRON)'
+	@echo "Installed $(PING_CRON) on $(SSH_HOST); first run now:"
+	ssh $(SSH_HOST) '$(REMOTE_DIR)/$(PING_SCRIPT) | tee -a $(PING_LOG)'
 
 load:
 	@test -f $(DIST_DIR)/$(IMAGE_FILE) || { echo "No image at $(DIST_DIR)/$(IMAGE_FILE)"; exit 1; }
