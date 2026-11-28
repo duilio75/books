@@ -45,7 +45,7 @@ sh:
 # ---- Ship the image to the server (no registry needed) ---------------------
 # The image is saved to a gzipped tarball, copied over SSH and loaded there:
 #   make save                          -> $(DIST_DIR)/$(IMAGE_FILE)
-#   make ship                          -> save + scp + docker load + make serve on the server
+#   make ship                          -> build + save + scp + docker load + make serve on the server
 #   make load                          -> load a tarball on THIS machine
 #   make status                        -> is the server running the image built here?
 # .env is deliberately not in the image: copy the server's own .env separately.
@@ -59,7 +59,8 @@ save:
 	docker save $(IMAGE):latest | gzip -1 > $(DIST_DIR)/$(IMAGE_FILE)
 	@echo "Wrote $(DIST_DIR)/$(IMAGE_FILE) ($$(du -h $(DIST_DIR)/$(IMAGE_FILE) | cut -f1))"
 
-ship: save
+# Always rebuilds first, so the server never gets a stale image.
+ship: build save
 	@test -n "$(SSH_HOST)" || { echo "Set SSH_HOST, e.g. make ship SSH_HOST=user@server"; exit 1; }
 	ssh $(SSH_HOST) 'test -d $(REMOTE_DIR)' || { echo "$(REMOTE_DIR) missing on $(SSH_HOST)"; exit 1; }
 	scp $(DIST_DIR)/$(IMAGE_FILE) $(SSH_HOST):$(REMOTE_DIR)/
