@@ -18,7 +18,7 @@ MEDIA_VOLUME := tb-media
 BACKUP_DIR  := backup
 BACKUP_FILE := media.tgz
 
-.PHONY: build run serve up sh logs backup-media backup-media-dated restore-media save ship load status install-ping
+.PHONY: build run serve up sh logs backup-media backup-media-dated restore-media save ship load status install-ping install-error-page
 
 build:
 	docker build -t $(IMAGE) .
@@ -117,6 +117,18 @@ install-ping:
 	ssh $(SSH_HOST) 'chmod 755 $(REMOTE_DIR)/$(PING_SCRIPT) && printf "%s\n" "# Daily ping of the book search service. Installed by make install-ping." "$(PING_TIME) * * * root $(REMOTE_DIR)/$(PING_SCRIPT) >> $(PING_LOG) 2>&1" > $(PING_CRON) && chmod 644 $(PING_CRON) && cat $(PING_CRON)'
 	@echo "Installed $(PING_CRON) on $(SSH_HOST); first run now:"
 	ssh $(SSH_HOST) '$(REMOTE_DIR)/$(PING_SCRIPT) | tee -a $(PING_LOG)'
+
+# Install the static "temporarily unavailable" page on $(SSH_HOST). nginx
+# serves it for 502/503/504 (see deploy/nginx/tb-backend.conf), i.e. while the
+# container is down or restarting. Safe to re-run; it overwrites the file.
+ERROR_PAGE     := deploy/nginx/503.html
+ERROR_PAGE_DST := /usr/share/nginx/html/tb-503.html
+
+install-error-page:
+	@test -n "$(SSH_HOST)" || { echo "Set SSH_HOST, e.g. make install-error-page SSH_HOST=user@server"; exit 1; }
+	scp $(ERROR_PAGE) $(SSH_HOST):$(ERROR_PAGE_DST)
+	ssh $(SSH_HOST) 'chmod 644 $(ERROR_PAGE_DST)'
+	@echo "Installed $(ERROR_PAGE_DST) on $(SSH_HOST)"
 
 load:
 	@test -f $(DIST_DIR)/$(IMAGE_FILE) || { echo "No image at $(DIST_DIR)/$(IMAGE_FILE)"; exit 1; }

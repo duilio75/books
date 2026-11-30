@@ -1,0 +1,49 @@
+{% load webpack_loader static %}
+{% comment %}
+  Rendered by Django when a view crashes. It deliberately does not extend
+  base.html: Django renders this template with an empty context, and the site
+  header queries the database for the menu, which may be the very thing that
+  is failing. Only the compiled stylesheet is needed.
+{% endcomment %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Something went wrong</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'vendors/images/favicon.ico' %}">
+    {% stylesheet_pack 'app' %}
+</head>
+<body class="font-inter antialiased">
+<div class="flex min-h-screen flex-col overflow-hidden supports-[overflow:clip]:overflow-clip">
+  <main class="grow">
+    <section class="relative">
+      <div class="pointer-events-none absolute left-1/2 top-0 -z-10 -translate-x-1/2 transform" aria-hidden="true">
+        <div class="h-80 w-[600px] rounded-full bg-linear-to-tr from-blue-500 opacity-30 blur-[160px]"></div>
+      </div>
+
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="py-12 text-center md:py-30">
+          <a class="brand inline-flex" href="/" aria-label="Traveling Books — home">
+            <span class="brand-mark">TB</span>
+            <span class="brand-name">Traveling<span class="text-blue-700">Books</span></span>
+          </a>
+          <p class="mt-10 text-sm font-medium text-blue-700">500</p>
+          <h1 class="mt-2 text-4xl font-bold text-gray-900 md:text-5xl">Something went wrong</h1>
+          <p class="mt-4 text-lg text-gray-600">
+            An unexpected error occurred on our side. Please try again in a moment.
+          </p>
+          <div class="mx-auto mt-8 flex max-w-sm flex-col gap-3 sm:flex-row sm:justify-center">
+            <a href="/"
+               class="btn bg-linear-to-t from-blue-600 to-blue-500 bg-[length:100%_100%] bg-[bottom] text-white shadow-sm hover:bg-[length:100%_150%]">
+              Back to home
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
