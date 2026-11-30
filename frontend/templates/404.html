@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block main %}
+<main class="grow">
+  <section class="relative">
+    <div class="pointer-events-none absolute left-1/2 top-0 -z-10 -translate-x-1/2 transform" aria-hidden="true">
+      <div class="h-80 w-[600px] rounded-full bg-linear-to-tr from-blue-500 opacity-30 blur-[160px]"></div>
+    </div>
+
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="py-12 text-center md:py-30">
+        <p class="text-sm font-medium text-blue-700">404</p>
+        <h1 class="mt-2 text-4xl font-bold text-gray-900 md:text-5xl">Page not found</h1>
+        <p class="mt-4 text-lg text-gray-600">
+          The page you are looking for doesn't exist or has been moved.
+        </p>
+        <div class="mx-auto mt-8 flex max-w-sm flex-col gap-3 sm:flex-row sm:justify-center">
+          <a href="{% url 'home' %}"
+             class="btn bg-linear-to-t from-blue-600 to-blue-500 bg-[length:100%_100%] bg-[bottom] text-white shadow-sm hover:bg-[length:100%_150%]">
+            Back to home
+          </a>
+          <a href="{% url 'search' %}" class="btn bg-white text-gray-800 shadow-sm hover:bg-gray-50">
+            Search books
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
