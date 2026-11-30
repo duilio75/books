@@ -14,6 +14,7 @@ from pathlib import Path
 from datetime import timedelta
 from dotenv import load_dotenv
 import os
+import sys
 
 
 load_dotenv()
@@ -276,6 +277,14 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
+# The manifest storage above needs `collectstatic` to have run, which is not
+# the case for `manage.py test` in a plain checkout: every {% static %} tag
+# would raise. Tests don't serve static files, so use the plain storage there.
+if sys.argv[1:2] == ["test"]:
+    STORAGES["staticfiles"] = {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    }
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
