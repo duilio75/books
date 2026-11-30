@@ -2,10 +2,10 @@
 Review dialog. Include it on any page that has [data-book] buttons; the
 ReviewDialog component wires itself up to #review-dialog automatically.
 {% endcomment %}
-<dialog id="review-dialog" class="fixed top-1/2 left-1/2 m-0 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl p-0 shadow-2xl backdrop:bg-black/50">
+<dialog id="review-dialog" class="fixed top-1/2 left-1/2 m-0 w-full max-w-xl -translate-x-1/2 -translate-y-1/2 rounded-2xl p-0 shadow-2xl backdrop:bg-black/50">
   <div class="flex items-start justify-between border-b border-gray-100 px-6 py-4">
     <div class="flex gap-4">
-      <img id="rdlg-cover" src="" alt="" class="h-16 w-12 rounded object-cover shadow" />
+      <img id="rdlg-cover" src="" alt="" class="h-22 w-16 shrink-0 rounded object-cover shadow" />
       <div>
         <p id="rdlg-title" class="font-semibold text-gray-900 leading-tight"></p>
         <p id="rdlg-author" class="mt-0.5 text-sm text-gray-500"></p>
@@ -39,7 +39,7 @@ ReviewDialog component wires itself up to #review-dialog automatically.
 
     <div>
       <label for="rdlg-text" class="block text-sm font-medium text-gray-700 mb-1">Your review</label>
-      <textarea id="rdlg-text" rows="4" placeholder="What did you think of this book?" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 resize-none"></textarea>
+      <textarea id="rdlg-text" rows="7" placeholder="What did you think of this book?" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 resize-none"></textarea>
     </div>
 
     <p id="rdlg-error" class="text-xs text-red-500"></p>

@@ -113,8 +113,8 @@ class BookSearch {
     return '<span data-volume-id="' + volumeId.replace(/"/g, "&quot;") + '" class="flex flex-col overflow-hidden rounded-lg border ' + (inDb ? "border-green-400 ring-2 ring-green-300" : "border-gray-200") + ' bg-white shadow-sm">'
       + '<span class="relative">'
       + (thumb
-          ? '<img src="' + thumb + '" alt="' + title.replace(/"/g, "&quot;") + '" class="h-40 w-full object-cover" />'
-          : '<span class="flex h-40 items-center justify-center bg-gray-100 text-gray-400 text-xs">No cover</span>')
+          ? '<img src="' + thumb + '" alt="' + title.replace(/"/g, "&quot;") + '" class="h-100 w-full object-cover" />'
+          : '<span class="flex h-100 items-center justify-center bg-gray-100 text-gray-400 text-xs">No cover</span>')
       + (inDb ? '<span class="absolute right-2 top-2 rounded-full bg-green-500 px-2 py-0.5 text-[10px] font-semibold text-white shadow">In Library</span>' : "")
       + "</span>"
       + '<span class="flex flex-col flex-1 p-3">'
