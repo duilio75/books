@@ -4,7 +4,16 @@ from django.urls import reverse
 from users.models import CookieConsent
 
 
-@override_settings(SECURE_SSL_REDIRECT=False, COOKIE_CONSENT_VERSION="1")
+# Pinned here so the tests don't depend on which optional categories the site
+# currently offers in settings.COOKIE_CONSENT_CATEGORIES.
+CATEGORIES = [
+    {"key": "analytics", "label": "Analytics", "description": "Usage statistics."},
+    {"key": "marketing", "label": "Marketing", "description": "Advertising."},
+]
+
+
+@override_settings(SECURE_SSL_REDIRECT=False, COOKIE_CONSENT_VERSION="1",
+                   COOKIE_CONSENT_CATEGORIES=CATEGORIES)
 class CookieConsentTests(TestCase):
     def setUp(self):
         self.client = Client()
