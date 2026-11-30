@@ -25,11 +25,26 @@
             <p class="mt-4 text-lg text-gray-600">{{ book.author }}</p>
             {% if book.published_year %}<p class="mt-1 text-sm text-gray-500">First published {{ book.published_year }}</p>{% endif %}
             {% if topics %}
+            {# The first 10 topics are always visible; any others sit in an accordion. #}
             <ul class="mt-4 flex flex-wrap gap-2" aria-label="Topics">
-              {% for topic in topics %}
+              {% for topic in topics|slice:":10" %}
               <li class="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">{{ topic.topic }}</li>
               {% endfor %}
             </ul>
+            {% if topics|length > 10 %}
+            <details class="group mt-2">
+              <summary class="inline-flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-blue-700 hover:underline [&::-webkit-details-marker]:hidden">
+                <span class="group-open:hidden">Show {{ topics|length|add:"-10" }} more</span>
+                <span class="hidden group-open:inline">Show fewer</span>
+                <svg class="h-3 w-3 fill-current transition-transform duration-200 group-open:rotate-180" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 8.6 1.7 4.3l1-1L6 6.6l3.3-3.3 1 1L6 8.6Z"/></svg>
+              </summary>
+              <ul class="mt-2 flex flex-wrap gap-2" aria-label="More topics">
+                {% for topic in topics|slice:"10:" %}
+                <li class="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">{{ topic.topic }}</li>
+                {% endfor %}
+              </ul>
+            </details>
+            {% endif %}
             {% endif %}
             {# data-book is ReviewDialog's trigger; description stays empty, the book already exists; subjects are only there to be shown in the dialog. #}
             <button
