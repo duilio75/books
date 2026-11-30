@@ -39,6 +39,13 @@ LEGAL_PLACEHOLDERS = {
     for key in ("WEBSITE_NAME", "WEBSITE_URL", "CONTACT_EMAIL", "PEC_ADDRESS", "SUPPORT_EMAIL", "LEGAL_OPERATOR", "REPORTING_URL")
 }
 
+# Where messages from the contact form (contact.views.contact_view) are sent.
+CONTACT_RECIPIENT_EMAIL = (
+    os.getenv("CONTACT_RECIPIENT_EMAIL")
+    or LEGAL_PLACEHOLDERS["SUPPORT_EMAIL"]
+    or LEGAL_PLACEHOLDERS["CONTACT_EMAIL"]
+)
+
 # Legal documents a user must accept at registration, as TermsVersion.Type
 # values. Validated at startup by users.apps.check_required_terms_types.
 REQUIRED_TERMS_TYPES = [
@@ -142,6 +149,7 @@ INSTALLED_APPS = [
     'menu',
     'book',
     'users',
+    'contact',
 ]
 
 LOGIN_URL = "/signin"

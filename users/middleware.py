@@ -14,10 +14,11 @@ class TermsMiddleware:
     """
 
     # Reached while the user still has documents outstanding: the acceptance
-    # dialog itself, the read-only document pages, and the way back out.
+    # dialog itself, the read-only document pages, the way back out, and the
+    # contact form (so support stays reachable).
     EXEMPT_URL_NAMES = (
         "dashboard", "accept_terms", "terms", "policy", "logout",
-        "cookie_policy", "cookie_consent",
+        "cookie_policy", "cookie_consent", "contact",
     )
 
     def __init__(self, get_response):

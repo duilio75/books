@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Contact us{% endblock %}
+{% block main %}
+<main class="grow">
+  <section class="relative">
+    <div class="pointer-events-none absolute left-1/2 top-0 -z-10 -translate-x-1/2 transform" aria-hidden="true">
+      <div class="h-80 w-[600px] rounded-full bg-linear-to-tr from-blue-500 opacity-30 blur-[160px]"></div>
+    </div>
+
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="py-12 md:py-30">
+
+        <div class="pb-12 text-center">
+          <h1 class="text-4xl font-bold text-gray-900 md:text-5xl">Contact us</h1>
+          <p class="mt-4 text-lg text-gray-600">Have a question or a suggestion? Send us a message.</p>
+        </div>
+
+        <div class="mx-auto max-w-lg">
+          <div class="rounded-2xl border border-gray-200 bg-white/90 px-8 py-10 shadow-lg shadow-black/[0.03] backdrop-blur-xs">
+
+            {% if form.non_field_errors %}
+            <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" novalidate>
+              {% csrf_token %}
+
+              {# Honeypot: invisible to people, filled in by bots. #}
+              <div class="hidden" aria-hidden="true">
+                <label for="{{ form.website.id_for_label }}">Leave this field empty</label>
+                <input
+                  id="{{ form.website.id_for_label }}"
+                  name="{{ form.website.html_name }}"
+                  type="text"
+                  tabindex="-1"
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="mb-5">
+                <label class="mb-1 block text-sm font-medium text-gray-700" for="{{ form.name.id_for_label }}">
+                  Name
+                </label>
+                <input
+                  id="{{ form.name.id_for_label }}"
+                  name="{{ form.name.html_name }}"
+                  type="text"
+                  value="{{ form.name.value|default:'' }}"
+                  autocomplete="name"
+                  maxlength="100"
+                  required
+                  class="form-input w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 {% if form.name.errors %}border-red-400{% endif %}"
+                  placeholder="Your name"
+                />
+                {% if form.name.errors %}
+                <p class="mt-1 text-xs text-red-500">{{ form.name.errors|join:", " }}</p>
+                {% endif %}
+              </div>
+              <div class="mb-5">
+                <label class="mb-1 block text-sm font-medium text-gray-700" for="{{ form.email.id_for_label }}">
+                  Email
+                </label>
+                <input
+                  id="{{ form.email.id_for_label }}"
+                  name="{{ form.email.html_name }}"
+                  type="email"
+                  value="{{ form.email.value|default:'' }}"
+                  autocomplete="email"
+                  maxlength="254"
+                  required
+                  class="form-input w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 {% if form.email.errors %}border-red-400{% endif %}"
+                  placeholder="you@example.com"
+                />
+                {% if form.email.errors %}
+                <p class="mt-1 text-xs text-red-500">{{ form.email.errors|join:", " }}</p>
+                {% endif %}
+              </div>
+              <div class="mb-5">
+                <label class="mb-1 block text-sm font-medium text-gray-700" for="{{ form.subject.id_for_label }}">
+                  Subject
+                </label>
+                <input
+                  id="{{ form.subject.id_for_label }}"
+                  name="{{ form.subject.html_name }}"
+                  type="text"
+                  value="{{ form.subject.value|default:'' }}"
+                  maxlength="150"
+                  required
+                  class="form-input w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 {% if form.subject.errors %}border-red-400{% endif %}"
+                  placeholder="What is this about?"
+                />
+                {% if form.subject.errors %}
+                <p class="mt-1 text-xs text-red-500">{{ form.subject.errors|join:", " }}</p>
+                {% endif %}
+              </div>
+              <div class="mb-6">
+                <label class="mb-1 block text-sm font-medium text-gray-700" for="{{ form.message.id_for_label }}">
+                  Message
+                </label>
+                <textarea
+                  id="{{ form.message.id_for_label }}"
+                  name="{{ form.message.html_name }}"
+                  rows="6"
+                  maxlength="5000"
+                  required
+                  class="form-textarea w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 {% if form.message.errors %}border-red-400{% endif %}"
+                  placeholder="Your message"
+                >{{ form.message.value|default:'' }}</textarea>
+                {% if form.message.errors %}
+                <p class="mt-1 text-xs text-red-500">{{ form.message.errors|join:", " }}</p>
+                {% endif %}
+              </div>
+
+              <button
+                type="submit"
+                class="btn w-full bg-linear-to-t from-blue-600 to-blue-500 bg-[length:100%_100%] bg-[bottom] text-white shadow-sm hover:bg-[length:100%_150%]"
+              >
+                Send message
+              </button>
+
+              <p class="mt-4 text-center text-xs text-gray-500">
+                We use the details you enter here only to answer your message. See our
+                <a href="{% url 'policy' %}" class="font-medium text-blue-500 hover:underline">Privacy Policy</a>.
+              </p>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
