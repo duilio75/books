@@ -26,19 +26,19 @@
             {% if topics %}
             {# The first 10 topics are always visible; any others sit in an accordion. #}
             <ul class="mt-4 flex flex-wrap gap-2" aria-label="Topics">
-              {% for topic in topics|slice:":10" %}
+              {% for topic in topics|slice:":7" %}
               <li class="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">{{ topic.topic }}</li>
               {% endfor %}
             </ul>
             {% if topics|length > 7 %}
             <details class="group mt-2">
               <summary class="inline-flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-blue-700 hover:underline [&::-webkit-details-marker]:hidden">
-                <span class="group-open:hidden">Show {{ topics|length|add:"-10" }} more</span>
+                <span class="group-open:hidden">Show {{ topics|length|add:"-7" }} more</span>
                 <span class="hidden group-open:inline">Show fewer</span>
                 <svg class="h-3 w-3 fill-current transition-transform duration-200 group-open:rotate-180" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 8.6 1.7 4.3l1-1L6 6.6l3.3-3.3 1 1L6 8.6Z"/></svg>
               </summary>
               <ul class="mt-2 flex flex-wrap gap-2" aria-label="More topics">
-                {% for topic in topics|slice:"10:" %}
+                {% for topic in topics|slice:"7:" %}
                 <li class="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">{{ topic.topic }}</li>
                 {% endfor %}
               </ul>
