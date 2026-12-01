@@ -14,7 +14,7 @@ class Book(models.Model):
     author = models.CharField(max_length=75)
     cover_url = models.CharField(max_length=255)
     description = HTMLField()
-    published_year = models.IntegerField(blank=True, null=True)
+    published_year = models.CharField(max_length=12, blank=True, null=True)
     # ASCII slug derived from the title, e.g. "Café Society" -> "cafe-society".
     url_alias = models.SlugField(max_length=255, unique=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

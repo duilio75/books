@@ -119,7 +119,9 @@ class BookSearch {
       + "</span>"
       + '<span class="flex flex-col flex-1 p-3">'
       + '<p class="text-xs font-semibold text-gray-800 line-clamp-2">' + title + "</p>"
-      + (authors ? '<p class="mt-1 text-xs text-gray-500 line-clamp-1">' + authors + "</p>" : "")
+      + (authors || publishedDate
+          ? '<p class="mt-1 text-xs text-gray-500 line-clamp-1">' + [authors, escapeHtml(publishedDate)].filter(Boolean).join(" · ") + "</p>"
+          : "")
       + this.renderSubjects(subjects)
       + "</span>"
       + btn
