@@ -5,11 +5,12 @@ certifi==2026.6.17
 charset-normalizer==3.4.7
 click==8.4.1
 cookiecutter==2.7.1
-Django==6.0.5
 django-cors-headers==4.9.0
 django-tinymce==5.0.0
+Django==6.0.5
 djangorestframework==3.17.1
 djangorestframework_simplejwt==5.5.1
+google-cloud-recaptcha-enterprise==1.34.0
 gunicorn==23.0.0
 idna==3.18
 Jinja2==3.1.6

@@ -1,0 +1,20 @@
+{# Step 3: a shelf of books with a star over the tallest one. Animation: .step-icon rules in index.css #}
+<svg class="step-icon h-full w-full" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M6 56h52"/>
+  <g class="step-top-book">
+    <rect x="11" y="32" width="12" height="24" rx="2" class="fill-white"/>
+    <path d="M15 38h4" class="text-gray-400"/>
+  </g>
+  <g class="step-top-book [animation-delay:0.2s]">
+    <rect x="26" y="22" width="12" height="34" rx="2" class="fill-blue-100"/>
+    <path d="M30 28h4" class="text-gray-400"/>
+  </g>
+  <g class="step-top-book [animation-delay:0.4s]">
+    <rect x="41" y="36" width="12" height="20" rx="2" class="fill-white"/>
+    <path d="M45 42h4" class="text-gray-400"/>
+  </g>
+  {# The CSS animation replaces the transform of its own element, so the position lives on the wrapper. #}
+  <g transform="translate(32 10)">
+    <path d="M0 -7L1.8 -2.4L6.7 -2.2L2.9 .9L4.1 5.7L0 3L-4.1 5.7L-2.9 .9L-6.7 -2.2L-1.8 -2.4Z" class="step-top-star fill-blue-500 text-blue-600" stroke-width="1.5"/>
+  </g>
+</svg>

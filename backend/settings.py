@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 from pathlib import Path
 from datetime import timedelta
+from email.utils import formataddr
 from dotenv import load_dotenv
 import os
 import sys
@@ -57,6 +58,16 @@ REQUIRED_TERMS_TYPES = [
     if t.strip()
 ]
 
+
+# reCAPTCHA Enterprise. Server-side verification (users/recaptcha.py) is
+# skipped while RECAPTCHA_PROJECT_ID is empty. Google credentials come from
+# GOOGLE_APPLICATION_CREDENTIALS (path to a service account JSON key).
+RECAPTCHA_PROJECT_ID = os.getenv("RECAPTCHA_PROJECT_ID", "")
+RECAPTCHA_SITE_KEY = os.getenv(
+    "RECAPTCHA_SITE_KEY", "6LdW3TsuAAAAAGogioRfUG60jRaDNq9qi7Xl1D4X"
+)
+# Scores go from 0.0 (likely a bot) to 1.0 (likely a human).
+RECAPTCHA_MIN_SCORE = float(os.getenv("RECAPTCHA_MIN_SCORE", "0.5"))
 
 # Cookie consent banner (GDPR + ePrivacy Directive art. 5(3)). Strictly
 # necessary cookies (session, CSRF, the consent cookie itself) need no consent;
@@ -163,7 +174,12 @@ EMAIL_PORT = int(os.getenv("EMAIL_PORT", 587))
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() in ("1", "true", "yes")
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@example.com")
+# Sender shown in mail clients: "Traveling Books <address>". Set
+# EMAIL_FROM_NAME to an empty value to send from the bare address.
+EMAIL_FROM_NAME = os.getenv("EMAIL_FROM_NAME", "Traveling Books")
+DEFAULT_FROM_EMAIL = formataddr(
+    (EMAIL_FROM_NAME, os.getenv("DEFAULT_FROM_EMAIL", "noreply@example.com"))
+)
 
 # Primary key of the ContentBlock (api.models.ContentBlock) featured on the home page.
 DEFAULT_HOME_BLOCK = os.getenv("DEFAULT_HOME_BLOCK")
