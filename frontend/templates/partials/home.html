@@ -70,7 +70,7 @@
               {% endif %}
               <div class="flex flex-1 flex-col p-4">
                 <h3 class="font-medium text-white">{{ book.title }}</h3>
-                <p class="mt-1 text-sm text-gray-300">{{ book.author }}</p>
+                <p class="mt-1 text-sm text-gray-300">{{ book.author }}{% if book.published_year %} · {{ book.published_year }}{% endif %}</p>
               </div>
             </a>
             {% endfor %}
