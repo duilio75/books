@@ -55,7 +55,8 @@ class ReviewDialog extends Dialog {
   // book: { volumeId, isbn, title, authors, coverUrl, description, publishedDate, subjects }
   open(book) {
     this.$("#rdlg-title").textContent = book.title || "";
-    this.$("#rdlg-author").textContent = book.authors || "";
+    // Author and publication date on one line, e.g. "Jane Doe · 1991".
+    this.$("#rdlg-author").textContent = [book.authors, book.publishedDate].filter(Boolean).join(" · ");
 
     const cover = this.$("#rdlg-cover");
     cover.src = book.coverUrl || "";

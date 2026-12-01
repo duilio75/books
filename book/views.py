@@ -160,7 +160,7 @@ class BookReviewCreate(generics.CreateAPIView):
         description = data.pop("description", "")
         # "1991" or "Mar 3, 1991" -> 1991; None if there is no 4-digit year.
         year = re.search(r"\b(\d{4})\b", data.pop("published_date", ""))
-        published_year = int(year.group(1)) if year else None
+        published_year = year.group(1) if year else None
         subjects = _clean_subjects(data.pop("subjects", []))
         book, _ = Book.objects.get_or_create(
             volume=data.get("volume_id", ""),
@@ -173,7 +173,7 @@ class BookReviewCreate(generics.CreateAPIView):
             },
         )
         # A book created before years were recorded gets one from a later review.
-        if book.published_year is None and published_year:
+        if not book.published_year and published_year:
             book.published_year = published_year
             book.save(update_fields=["published_year"])
         _add_topics(book, subjects)
