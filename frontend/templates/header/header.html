@@ -36,7 +36,12 @@
         </div>
         {% else %}
         <div class="items-center gap-2 sm:flex">
+          {# Staff can sign in to the Django admin, so they get that link instead. #}
+          {% if user.is_staff %}
+          <a href="{% url 'admin:index' %}" class="btn-sm bg-white text-gray-800 ring-1 ring-gray-200 hover:bg-gray-50">Admin</a>
+          {% else %}
           <a href="/dashboard" class="btn-sm bg-white text-gray-800 ring-1 ring-gray-200 hover:bg-gray-50">Dashboard</a>
+          {% endif %}
           <a href="/logout" class="btn-sm bg-gray-800 text-gray-200 hover:bg-gray-900">Logout</a>
         </div>
         {% endif %}
