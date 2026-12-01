@@ -58,6 +58,16 @@ REQUIRED_TERMS_TYPES = [
 ]
 
 
+# reCAPTCHA Enterprise. Server-side verification (users/recaptcha.py) is
+# skipped while RECAPTCHA_PROJECT_ID is empty. Google credentials come from
+# GOOGLE_APPLICATION_CREDENTIALS (path to a service account JSON key).
+RECAPTCHA_PROJECT_ID = os.getenv("RECAPTCHA_PROJECT_ID", "")
+RECAPTCHA_SITE_KEY = os.getenv(
+    "RECAPTCHA_SITE_KEY", "6LdW3TsuAAAAAGogioRfUG60jRaDNq9qi7Xl1D4X"
+)
+# Scores go from 0.0 (likely a bot) to 1.0 (likely a human).
+RECAPTCHA_MIN_SCORE = float(os.getenv("RECAPTCHA_MIN_SCORE", "0.5"))
+
 # Cookie consent banner (GDPR + ePrivacy Directive art. 5(3)). Strictly
 # necessary cookies (session, CSRF, the consent cookie itself) need no consent;
 # every other category below is off until the visitor opts in. Bump

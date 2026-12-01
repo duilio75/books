@@ -13,6 +13,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import RegisterForm, LoginForm
 from .cookies import category_keys, read_consent, write_consent
+from .recaptcha import verify_recaptcha
 from .models import CookieConsent, EmailVerificationToken, TermsVersion
 from .terms import (
     active_required_documents,
@@ -41,6 +42,15 @@ def register_view(request):
         return redirect("dashboard")
 
     form = RegisterForm(request.POST or None)
+    if (
+        request.method == "POST"
+        and form.is_valid()
+        and not verify_recaptcha(request, "REGISTER")
+    ):
+        form.add_error(
+            None, "We could not verify that you are human. Please try again."
+        )
+
     if request.method == "POST" and form.is_valid():
         user = form.save(commit=False)
         user.is_active = False

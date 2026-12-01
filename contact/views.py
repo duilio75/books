@@ -5,6 +5,8 @@ from django.contrib import messages
 from django.core.mail import EmailMessage
 from django.shortcuts import redirect, render
 
+from users.recaptcha import verify_recaptcha
+
 from .forms import ContactForm
 
 logger = logging.getLogger(__name__)
@@ -43,6 +45,16 @@ def _notify(contact_message):
 def contact_view(request):
     if request.method == "POST":
         form = ContactForm(request.POST)
+        # Honeypot hits skip the check: they are dropped below anyway.
+        if (
+            form.is_valid()
+            and not form.is_spam
+            and not verify_recaptcha(request, "CONTACT")
+        ):
+            form.add_error(
+                None, "We could not verify that you are human. Please try again."
+            )
+
         if form.is_valid():
             # Bots that filled the honeypot get the same confirmation, so
             # they can't tell the message was dropped.
