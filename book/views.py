@@ -184,7 +184,7 @@ class BookReviewCreate(generics.CreateAPIView):
 def book_page_detail(request, url_alias):
     """Render a Book as a full HTML page, looked up by its url_alias."""
     book = get_object_or_404(
-        Book.objects.prefetch_related("reviews"), url_alias=url_alias
+        Book.objects.prefetch_related("reviews__owner"), url_alias=url_alias
     )
     return render(
         request,

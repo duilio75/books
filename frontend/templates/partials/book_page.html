@@ -74,7 +74,9 @@
               </div>
               <h3 class="mb-1 font-semibold text-gray-900">{{ review.rating }}/5</h3>
               <p class="text-sm text-gray-500">{{ review.review_text }}</p>
-              <p class="mt-4 text-xs text-gray-400">{{ review.created_at|date:"N j, Y" }}</p>
+              <p class="mt-4 text-xs text-gray-400">
+                {% if review.owner %}<span class="font-medium text-gray-600">{{ review.owner.username }}</span> · {% endif %}{{ review.created_at|date:"N j, Y" }}
+              </p>
             </div>
             {% endfor %}
           </div>
