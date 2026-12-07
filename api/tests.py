@@ -30,3 +30,13 @@ class ServerErrorPageTests(SimpleTestCase):
         self.assertEqual(r.status_code, 500)
         self.assertTemplateUsed(r, "500.html")
         self.assertContains(r, "Something went wrong", status_code=500)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class RobotsTxtTests(SimpleTestCase):
+    def test_robots_txt_is_served_as_plain_text(self):
+        r = self.client.get("/robots.txt")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r["Content-Type"], "text/plain")
+        self.assertContains(r, "User-agent: *")
+        self.assertContains(r, "Disallow: /admin/")

@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+Disallow: /api-auth/
+Disallow: /tinymce/
+Disallow: /search/
+Disallow: /dashboard
+Disallow: /logout
+Disallow: /verify-email/
+Disallow: /cookie-consent/
+Disallow: /terms/accept
