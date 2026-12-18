@@ -5,13 +5,26 @@ from .models import BasicPage, BasicPageContentBlock, ContentBlock, Faq, Gallery
 
 # Register your models here.
 
+class FullWidthFieldsMixin:
+    """Let the inputs of the fields named in full_width_fields span the whole row."""
+
+    full_width_fields = ()
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name in self.full_width_fields and formfield is not None:
+            formfield.widget.attrs["style"] = "width: 100%;"
+        return formfield
+
+
 class BasicPageContentBlockInline(admin.TabularInline):
     model = BasicPageContentBlock
     extra = 1
 
 
 @admin.register(BasicPage)
-class BasicPageAdmin(admin.ModelAdmin):
+class BasicPageAdmin(FullWidthFieldsMixin, admin.ModelAdmin):
+    full_width_fields = ("title", "subtitle")
     list_display = ("title", "url_alias", "created_at")
     # url_alias auto-fills from the title if left blank, but can be edited.
     readonly_fields = ("created_at", "updated_at")
@@ -21,7 +34,8 @@ class BasicPageAdmin(admin.ModelAdmin):
 
 
 @admin.register(ContentBlock)
-class ContentBlockAdmin(admin.ModelAdmin):
+class ContentBlockAdmin(FullWidthFieldsMixin, admin.ModelAdmin):
+    full_width_fields = ("title", "sub_title")
     list_display = ("title", "sub_title")
     search_fields = ("title", "sub_title", "body")
 
