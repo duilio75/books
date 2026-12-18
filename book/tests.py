@@ -139,16 +139,16 @@ class BookPageTopicsTests(TestCase):
     # accordion is identified by the label of its list.
     ACCORDION = 'aria-label="More topics"'
 
-    def test_up_to_ten_topics_are_all_shown_without_an_accordion(self):
-        r = self.page(10)
-        self.assertContains(r, "Topic 09</li>")
+    def test_up_to_seven_topics_are_all_shown_without_an_accordion(self):
+        r = self.page(7)
+        self.assertContains(r, "Topic 06</li>")
         self.assertNotContains(r, self.ACCORDION)
 
-    def test_topics_beyond_ten_go_in_an_accordion(self):
-        r = self.page(12)
+    def test_topics_beyond_seven_go_in_an_accordion(self):
+        r = self.page(9)
         self.assertContains(r, "Show 2 more")
         visible, _, collapsed = r.content.decode().partition(self.ACCORDION)
-        self.assertIn("Topic 09</li>", visible)
-        self.assertNotIn("Topic 10</li>", visible)
-        self.assertIn("Topic 10</li>", collapsed)
-        self.assertIn("Topic 11</li>", collapsed)
+        self.assertIn("Topic 06</li>", visible)
+        self.assertNotIn("Topic 07</li>", visible)
+        self.assertIn("Topic 07</li>", collapsed)
+        self.assertIn("Topic 08</li>", collapsed)
