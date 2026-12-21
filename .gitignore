@@ -24,3 +24,6 @@ media/
 backup/
 .vscode/launch.json
 .vscode/settings.json
+
+# Google service account key (mounted at runtime, see Makefile)
+google-credentials.json
