@@ -34,7 +34,9 @@ def verify_recaptcha(request, action):
         site_key=settings.RECAPTCHA_SITE_KEY,
         token=token,
         expected_action=action,
-        user_ip_address=request.META.get("REMOTE_ADDR", ""),
+        # nginx sets X-Real-IP; REMOTE_ADDR is the proxy itself in production.
+        user_ip_address=request.META.get("HTTP_X_REAL_IP")
+        or request.META.get("REMOTE_ADDR", ""),
         user_agent=request.META.get("HTTP_USER_AGENT", ""),
     )
     try:

@@ -17,6 +17,13 @@ MEDIA_VOLUME := tb-media
 # Where media snapshots are written/read on the host.
 BACKUP_DIR  := backup
 BACKUP_FILE := media.tgz
+# Google service account key used for reCAPTCHA Enterprise (users/recaptcha.py).
+# When the file exists next to this Makefile it is mounted read-only and
+# GOOGLE_APPLICATION_CREDENTIALS points at it. The container runs as the
+# unprivileged "app" user, so the file must be world-readable: chmod 644.
+GOOGLE_KEY      ?= $(CURDIR)/google-credentials.json
+GOOGLE_KEY_PATH := /run/secrets/google-credentials.json
+GOOGLE_KEY_ARGS  = $(if $(wildcard $(GOOGLE_KEY)),-v $(GOOGLE_KEY):$(GOOGLE_KEY_PATH):ro -e GOOGLE_APPLICATION_CREDENTIALS=$(GOOGLE_KEY_PATH))
 
 .PHONY: build run serve up sh logs backup-media backup-media-dated restore-media save ship load status install-ping install-error-page
 
@@ -28,6 +35,7 @@ run:
 		--network host \
 		--env-file .env \
 		-v $(MEDIA_VOLUME):/app/media \
+		$(GOOGLE_KEY_ARGS) \
 		$(IMAGE) \
 		gunicorn backend.wsgi:application --bind 0.0.0.0:$(PORT) --workers 3
 
@@ -40,6 +48,7 @@ sh:
 		--network host \
 		--env-file .env \
 		-v $(MEDIA_VOLUME):/app/media \
+		$(GOOGLE_KEY_ARGS) \
 		$(IMAGE) /bin/sh
 
 # ---- Ship the image to the server (no registry needed) ---------------------
@@ -79,6 +88,7 @@ serve:
 		--network host \
 		--env-file .env \
 		-v $(MEDIA_VOLUME):/app/media \
+		$(GOOGLE_KEY_ARGS) \
 		$(IMAGE) \
 		gunicorn backend.wsgi:application --bind 0.0.0.0:$(PORT) --workers 3
 

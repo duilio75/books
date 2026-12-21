@@ -39,3 +39,6 @@ docker-compose.yml
 
 # Exported image tarballs (make save)
 dist/
+
+# Google service account key (mounted at runtime, see Makefile)
+google-credentials.json
