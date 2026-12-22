@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import path, include
 from api.views import CreateUserView, basic_page_detail
+from contact.smtp_test import smtp_test_view
 from contact.views import contact_view
 from book.views import book_page_detail, books_page, home_page_detail, search_page
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
@@ -15,6 +16,12 @@ urlpatterns = [
         "robots.txt",
         TemplateView.as_view(template_name="robots.txt", content_type="text/plain"),
         name="robots",
+    ),
+    # Before admin.site.urls, whose catch-all would answer it with a 404.
+    path(
+        "admin/smtp-test/",
+        admin.site.admin_view(smtp_test_view),
+        name="admin-smtp-test",
     ),
     path("admin/", admin.site.urls),
     path("", include("users.urls")),
