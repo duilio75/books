@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import CookieConsent, TermsVersion, TermsAcceptance
+from .models import CookieConsent, EmailChangeRequest, TermsVersion, TermsAcceptance
 
 # Register your models here.
 
@@ -58,3 +58,10 @@ class CookieConsentAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
+@admin.register(EmailChangeRequest)
+class EmailChangeRequestAdmin(admin.ModelAdmin):
+    list_display = ("user", "new_email", "created_at")
+    search_fields = ("user__username", "new_email")
+    readonly_fields = ("user", "new_email", "token", "created_at")

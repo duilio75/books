@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block main %}
+<main class="grow">
+  <section class="relative">
+    <div class="pointer-events-none absolute left-1/2 top-0 -z-10 -translate-x-1/2 transform" aria-hidden="true">
+      <div class="h-80 w-[600px] rounded-full bg-linear-to-tr from-blue-500 opacity-30 blur-[160px]"></div>
+    </div>
+
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="pt-24 pb-12 md:py-30">
+
+        <div class="pb-12 text-center">
+          <h1 class="text-4xl font-bold text-gray-900 md:text-5xl">My Profile</h1>
+          <p class="mt-4 text-lg text-gray-600">Signed in as {{ request.user.username }}.</p>
+        </div>
+
+        <div class="mx-auto grid max-w-xl gap-6">
+
+          <div class="rounded-2xl border border-gray-200 bg-white/90 px-8 py-10 shadow-lg shadow-black/[0.03] backdrop-blur-xs">
+            <h2 class="mb-2 text-lg font-semibold text-gray-900">Email address</h2>
+            <p class="mb-2 text-sm text-gray-700">
+              Your current address is <span class="font-medium text-gray-900">{{ request.user.email }}</span>.
+            </p>
+            <p class="mb-6 text-sm text-gray-500">
+              For security reasons, we will send an email to the new address with a link to confirm the change.
+              Your email address stays the same until you open that link.
+            </p>
+            {% if pending_email %}
+            <div class="mb-6 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+              Waiting for confirmation of <span class="font-medium">{{ pending_email }}</span>. Check that inbox for the link.
+            </div>
+            {% endif %}
+            {% if email_form.non_field_errors %}
+            <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {% for error in email_form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+            {% endif %}
+            <form method="post" novalidate>
+              {% csrf_token %}
+              {% for field in email_form %}
+              {% include "users/_field.html" %}
+              {% endfor %}
+              <button
+                type="submit"
+                name="change_email"
+                class="btn mt-1 w-full bg-linear-to-t from-blue-600 to-blue-500 bg-[length:100%_100%] bg-[bottom] text-white shadow-sm hover:bg-[length:100%_150%]"
+              >
+                Send confirmation link
+              </button>
+            </form>
+          </div>
+
+          <div class="rounded-2xl border border-gray-200 bg-white/90 px-8 py-10 shadow-lg shadow-black/[0.03] backdrop-blur-xs">
+            <h2 class="mb-2 text-lg font-semibold text-gray-900">Password</h2>
+            <p class="mb-6 text-sm text-gray-500">
+              For security reasons, we need your current password before you can set a new one.
+            </p>
+            {% if password_form.non_field_errors %}
+            <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {% for error in password_form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+            {% endif %}
+            <form method="post" novalidate>
+              {% csrf_token %}
+              {% for field in password_form %}
+              {% include "users/_field.html" %}
+              {% endfor %}
+              <button
+                type="submit"
+                name="change_password"
+                class="btn mt-1 w-full bg-linear-to-t from-blue-600 to-blue-500 bg-[length:100%_100%] bg-[bottom] text-white shadow-sm hover:bg-[length:100%_150%]"
+              >
+                Change password
+              </button>
+            </form>
+          </div>
+
+        </div>
+
+        <p class="mt-8 text-center text-sm text-gray-500">
+          <a href="{% url 'dashboard' %}" class="font-medium text-blue-500 hover:underline">Back to dashboard</a>
+        </p>
+
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

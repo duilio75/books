@@ -6,6 +6,12 @@ urlpatterns = [
     path("signup", views.register_view, name="signup"),
     path("logout", views.logout_view, name="logout"),
     path("dashboard", views.dashboard_view, name="dashboard"),
+    path("profile", views.profile_view, name="profile"),
+    path(
+        "profile/confirm-email/<uuid:token>/",
+        views.confirm_email_change_view,
+        name="confirm_email_change",
+    ),
     path("verify-email/sent", views.verify_email_sent_view, name="verify_email_sent"),
     path("verify-email/<uuid:token>/", views.verify_email_view, name="verify_email"),
     path("terms-and-conditions/", views.terms_view, name="terms"),
