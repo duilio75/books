@@ -25,7 +25,7 @@ GOOGLE_KEY      ?= $(CURDIR)/google-credentials.json
 GOOGLE_KEY_PATH := /run/secrets/google-credentials.json
 GOOGLE_KEY_ARGS  = $(if $(wildcard $(GOOGLE_KEY)),-v $(GOOGLE_KEY):$(GOOGLE_KEY_PATH):ro -e GOOGLE_APPLICATION_CREDENTIALS=$(GOOGLE_KEY_PATH))
 
-.PHONY: build run serve up sh logs backup-media backup-media-dated restore-media save ship load status install-ping install-error-page
+.PHONY: build run serve up sh logs backup-media backup-media-dated restore-media save ship load status install-ping install-error-page pull-db restore-db
 
 build:
 	docker build -t $(IMAGE) .
@@ -57,6 +57,8 @@ sh:
 #   make ship                          -> build + save + scp + docker load + make serve on the server
 #   make load                          -> load a tarball on THIS machine
 #   make status                        -> is the server running the image built here?
+#   make pull-db                       -> download a dump of the server's database
+#   make restore-db                    -> load that dump into the local database
 # .env is deliberately not in the image: copy the server's own .env separately.
 SSH_HOST   ?= root@46.224.39.153
 REMOTE_DIR ?= /home/manager/book
@@ -174,3 +176,46 @@ restore-media:
 		-v $(CURDIR)/$(BACKUP_DIR):/backup \
 		alpine sh -c "find /data -mindepth 1 -delete && tar xzf /backup/$(BACKUP_FILE) -C /data"
 	@echo "Restored media volume '$(MEDIA_VOLUME)' from $(BACKUP_DIR)/$(BACKUP_FILE)"
+
+# ---- Production database -> this machine -----------------------------------
+# pull-db runs pg_dump on $(SSH_HOST) with the credentials from the server's
+# own .env and streams the dump (custom format, compressed) into
+# $(BACKUP_DIR)/db-<timestamp>.dump. Nothing is written on the server.
+# restore-db loads a dump into the database of the LOCAL .env, replacing its
+# contents. It takes the newest dump unless told otherwise:
+#   make restore-db DUMP=backup/db-2026-12-24_12-00-00.dump
+#   make restore-db CONFIRM=yes        -> skip the question
+# The local pg_restore must be at least as new as the server's pg_dump.
+DB_ENV_SCRIPT := deploy/db/pg-env.sh
+DUMP ?= $(lastword $(sort $(wildcard $(BACKUP_DIR)/db-*.dump)))
+
+pull-db: STAMP := $(shell date +%Y-%m-%d_%H-%M-%S)
+pull-db:
+	@test -n "$(SSH_HOST)" || { echo "Set SSH_HOST, e.g. make pull-db SSH_HOST=user@server"; exit 1; }
+	@mkdir -p $(BACKUP_DIR)
+	@out=$(BACKUP_DIR)/db-$(STAMP).dump; \
+	 echo "Dumping the database on $(SSH_HOST)..."; \
+	 if ssh $(SSH_HOST) 'sh -s -- $(REMOTE_DIR)/.env pg_dump -Fc -w' < $(DB_ENV_SCRIPT) > $$out.part && test -s $$out.part; then \
+	   mv $$out.part $$out; \
+	   echo "Wrote $$out ($$(du -h $$out | cut -f1))"; \
+	 else \
+	   rm -f $$out.part; echo "Dump failed: nothing saved"; exit 1; \
+	 fi
+
+# Refuses to run unless DB_HOST in the local .env is this machine, so a .env
+# pointing at a remote database can never be overwritten by mistake.
+restore-db:
+	@test -n "$(DUMP)" || { echo "No dump in $(BACKUP_DIR)/: run make pull-db first"; exit 1; }
+	@test -f "$(DUMP)" || { echo "No dump at $(DUMP)"; exit 1; }
+	@sh $(DB_ENV_SCRIPT) .env sh -c ' \
+	 case "$$PGHOST" in \
+	   localhost|127.0.0.1|::1) ;; \
+	   *) echo "Refusing to restore: DB_HOST in .env is \"$$PGHOST\", not this machine"; exit 1 ;; \
+	 esac; \
+	 if [ "$(CONFIRM)" != yes ]; then \
+	   printf "Replace local database \"%s\" with %s? [y/N] " "$$PGDATABASE" "$$0"; \
+	   read answer; \
+	   [ "$$answer" = y ] || { echo "Aborted"; exit 1; }; \
+	 fi; \
+	 pg_restore --clean --if-exists --no-owner --no-privileges -w -d "$$PGDATABASE" "$$0" \
+	 && echo "Restored \"$$PGDATABASE\" from $$0"' "$(DUMP)"
